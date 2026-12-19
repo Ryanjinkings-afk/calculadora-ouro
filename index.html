@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Calculadora simples de rentabilidade de garimpo.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Calculadora do Garimpo</title>
+<style>
+:root{--bg:#101820;--surface:#1b2833;--surface2:#243541;--text:#fff;--muted:#d1dbe2;--accent:#ffd166;--green:#75e0a2;--red:#ff8585;--line:#526371}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.45}
+main{width:min(100%,720px);margin:auto;padding:18px 16px calc(36px + env(safe-area-inset-bottom))}
+header{padding:12px 2px 18px}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.08;margin:0 0 8px;font-weight:850;letter-spacing:-.5px}
+.subtitle{font-size:18px;color:var(--muted)}
+section{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+h2{font-size:24px;margin:0 0 16px}
+.field{margin:15px 0}
+label{display:block;font-size:19px;font-weight:700;margin-bottom:8px}
+input{display:block;width:100%;min-height:62px;border-radius:12px;border:2px solid #81909b;background:#fff;color:#111;font-size:25px;font-weight:700;padding:12px 14px}
+input:focus,button:focus{outline:4px solid var(--accent);outline-offset:3px}
+.hint{font-size:15px;color:var(--muted);margin:7px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .field{min-width:0}
+.locked{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:2px solid var(--line);border-radius:12px;padding:14px;font-size:19px;font-weight:800}
+.locked strong{font-size:25px;color:var(--accent)}
+.primary{width:100%;min-height:66px;background:var(--accent);color:#111;border:0;border-radius:14px;font-size:23px;font-weight:900;margin:8px 0}
+.secondary{min-height:56px;padding:12px 16px;background:var(--surface2);color:#fff;border:2px solid var(--line);border-radius:12px;font-size:18px;font-weight:750}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.results{border:3px solid var(--accent);background:#17232c}
+.verdict{font-size:25px;font-weight:900;padding:14px;border-radius:12px;text-align:center;background:#34434d;margin-bottom:14px}
+.verdict.good{color:#071b10;background:var(--green)}
+.verdict.bad{color:#270909;background:var(--red)}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.kpi span{display:block;color:var(--muted);font-size:16px;font-weight:700}
+.kpi strong{display:block;font-size:clamp(23px,6vw,31px);line-height:1.2;overflow-wrap:anywhere;margin-top:5px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi.featured{grid-column:1/-1;border:2px solid var(--accent)}
+.kpi.featured strong{font-size:36px}
+.breakdown{font-size:17px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span:first-child{color:var(--muted)}
+.row strong{text-align:right}
+.notice{font-size:15px;color:var(--muted);line-height:1.5}
+details summary{font-size:19px;font-weight:800;cursor:pointer;padding:8px 0}
+footer{font-size:14px;color:var(--muted);padding:8px 2px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.actions{grid-template-columns:1fr}section{padding:15px}.kpi-grid{gap:8px}}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:active{filter:brightness(.85)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Calculadora do Garimpo</h1>
+<div class="subtitle">Veja quanto sobra e em quanto tempo o investimento retorna.</div>
+</header>
+<section>
+<h2>1. Produção e preço do ouro</h2>
+<div class="field"><label for="grams">Ouro produzido por dia (gramas)</label><input id="grams" type="number" inputmode="decimal" min="0" step="0.1" value="30"></div>
+<div class="grid">
+<div class="field"><label for="purity">Pureza média (%)</label><input id="purity" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="93"></div>
+<div class="field"><label for="goldPrice">Preço do ouro puro (R$/g)</label><input id="goldPrice" type="number" inputmode="decimal" min="0" step="0.01" value="667.71"></div>
+</div>
+<p class="hint">A cotação é editável. Atualize com o valor que o comprador realmente paga. Pureza inicial de referência: 93%; confirme por análise do ouro local.</p>
+</section>
+<section>
+<h2>2. Diesel e operação</h2>
+<div class="grid">
+<div class="field"><label for="dieselPrice">Preço do diesel (R$/L)</label><input id="dieselPrice" type="number" inputmode="decimal" min="0" step="0.01" value="6.50"></div>
+<div class="field"><label for="consumption">Consumo do motor (L/h)</label><input id="consumption" type="number" inputmode="decimal" min="0" step="0.5" value="35"></div>
+<div class="field"><label for="hours">Horas trabalhadas por dia</label><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="20"></div>
+<div class="field"><label for="days">Dias trabalhados por mês</label><input id="days" type="number" inputmode="numeric" min="0" max="31" value="26"></div>
+</div>
+<div class="field"><label for="other">Outros gastos por dia (R$)</label><input id="other" type="number" inputmode="decimal" min="0" step="10" value="250"></div>
+<p class="hint">O consumo de 35 L/h é apenas um valor inicial editável, não uma especificação confirmada do motor Volvo. Use a medição real ou a curva de consumo do modelo exato.</p>
+</section>
+<section>
+<h2>3. Manutenção e bomba de sucção</h2>
+<div class="field"><label for="maintenance">Manutenção geral dos equipamentos por dia (R$)</label><input id="maintenance" type="number" inputmode="decimal" min="0" step="10" value="250"></div>
+<div class="grid">
+<div class="field"><label for="pumpCost">Preço de reposição da bomba (R$)</label><input id="pumpCost" type="number" inputmode="decimal" min="0" step="100" value="6500"></div>
+<div class="field"><label for="pumpLife">Vida útil estimada da bomba (horas)</label><input id="pumpLife" type="number" inputmode="numeric" min="1" step="100" value="2000"></div>
+</div>
+<div class="locked"><span>Reserva diária para trocar a bomba</span><strong id="pumpReserve">R$ 0,00</strong></div>
+<p class="hint">O aplicativo separa uma reserva por hora de uso para ajudar a pagar a próxima bomba.</p>
+</section>
+<section>
+<h2>4. Investimento</h2>
+<div class="field"><label for="investment">Investimento total (R$)</label><input id="investment" type="number" inputmode="decimal" min="0" step="1000" value="150000"></div>
+<div class="field"><label for="period">Prazo que deseja analisar (meses)</label><input id="period" type="number" inputmode="numeric" min="1" max="120" value="12"></div>
+<div class="locked"><span>Funcionários (fixo)</span><strong>10% da receita bruta</strong></div>
+</section>
+<section class="results" aria-live="polite">
+<h2>5. Resultado do investimento</h2>
+<div id="verdict" class="verdict">PREENCHA OS DADOS</div>
+<div class="kpi-grid">
+<div class="kpi featured"><span>Lucro líquido por dia</span><strong id="daily">R$ 0,00</strong></div>
+<div class="kpi"><span>Lucro por mês</span><strong id="monthly">R$ 0,00</strong></div>
+<div class="kpi"><span>Lucro em 12 meses</span><strong id="yearly">R$ 0,00</strong></div>
+<div class="kpi"><span>Tempo para recuperar investimento</span><strong id="payback">—</strong></div>
+<div class="kpi"><span>Produção mínima por dia</span><strong id="breakEven">—</strong></div>
+</div>
+<p class="hint">Produção mínima = gramas de ouro bruto por dia necessárias para cobrir os custos, incluindo os 10% dos funcionários.</p>
+<details open>
+<summary>Ver de onde vêm os custos</summary>
+<div class="breakdown">
+<div class="row"><span>Receita bruta por dia</span><strong id="gross">R$ 0,00</strong></div>
+<div class="row"><span>Diesel por dia</span><strong id="fuel">R$ 0,00</strong></div>
+<div class="row"><span>Funcionários (10%)</span><strong id="workers">R$ 0,00</strong></div>
+<div class="row"><span>Manutenção geral</span><strong id="maintenanceOut">R$ 0,00</strong></div>
+<div class="row"><span>Reserva da bomba</span><strong id="pumpOut">R$ 0,00</strong></div>
+<div class="row"><span>Outros gastos</span><strong id="otherOut">R$ 0,00</strong></div>
+<div class="row"><span>Total de custos por dia</span><strong id="totalCosts">R$ 0,00</strong></div>
+<div class="row"><span>Resultado no prazo escolhido</span><strong id="horizon">R$ 0,00</strong></div>
+</div>
+</details>
+</section>
+<div class="actions">
+<button class="secondary" id="reset" type="button">Restaurar exemplo</button>
+<button class="secondary" id="share" type="button">Compartilhar resultado</button>
+</div>
+<p id="feedback" class="notice" role="status"></p>
+<footer>Ferramenta de estimativa. Não inclui automaticamente impostos, licenças, custos ambientais, beneficiamento, transporte extraordinário, paradas, juros ou depreciação. Confira todos os custos antes de investir.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ids=['grams','purity','goldPrice','dieselPrice','consumption','hours','days','other','maintenance','pumpCost','pumpLife','investment','period'];
+const val=id=>Math.max(0,Number($(id).value)||0);
+const br=n=>'R$ '+(Number.isFinite(n)?n:0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>(Number.isFinite(n)?n:0).toLocaleString('pt-BR',{maximumFractionDigits:2});
+let report='';
+function calculate(){
+ const g=val('grams'), purity=Math.min(100,val('purity'))/100, price=val('goldPrice');
+ const diesel=val('dieselPrice'), lph=val('consumption'), hours=Math.min(24,val('hours'));
+ const days=Math.min(31,val('days')), other=val('other'), maintenance=val('maintenance');
+ const pumpCost=val('pumpCost'), pumpLife=val('pumpLife'), investment=val('investment'), period=val('period');
+ const gross=g*purity*price, fuel=lph*hours*diesel, workers=gross*.10;
+ const pumpReserve=pumpLife>0?pumpCost*hours/pumpLife:0;
+ const total=fuel+workers+maintenance+other+pumpReserve;
+ const profit=gross-total, monthly=profit*days, yearly=monthly*12;
+ const breakEven=(fuel+maintenance+other+pumpReserve)/(.9*price*purity||Infinity);
+ const payback=monthly>0?investment/monthly:Infinity;
+ const horizon=monthly*period-investment;
+ const valid=price>0&&purity>0&&pumpLife>0&&days>0&&period>=1&&period<=120;
+ $('pumpReserve').textContent=br(pumpReserve);
+ $('daily').textContent=br(profit);$('monthly').textContent=br(monthly);$('yearly').textContent=br(yearly);
+ $('payback').textContent=Number.isFinite(payback)?fmt(payback)+' meses':'Não recupera';
+ $('breakEven').textContent=Number.isFinite(breakEven)?fmt(breakEven)+' g':'—';
+ $('gross').textContent=br(gross);$('fuel').textContent=br(fuel);$('workers').textContent=br(workers);
+ $('maintenanceOut').textContent=br(maintenance);$('pumpOut').textContent=br(pumpReserve);
+ $('otherOut').textContent=br(other);$('totalCosts').textContent=br(total);$('horizon').textContent=br(horizon);
+ const verdict=$('verdict');
+ if(!valid){verdict.textContent='REVISE OS DADOS';verdict.className='verdict';}
+ else if(profit<=0){verdict.textContent='NÃO COMPENSA';verdict.className='verdict bad';}
+ else if(payback<=period){verdict.textContent='COMPENSA NESTE CENÁRIO';verdict.className='verdict good';}
+ else{verdict.textContent='DÁ LUCRO, MAS NÃO SE PAGA NO PRAZO';verdict.className='verdict bad';}
+ report=[
+ 'CALCULADORA DO GARIMPO','Produção: '+fmt(g)+' g/dia','Pureza: '+fmt(purity*100)+'%',
+ 'Preço: '+br(price)+'/g','Receita bruta: '+br(gross)+'/dia','Diesel: '+br(fuel)+'/dia',
+ 'Funcionários (10%): '+br(workers)+'/dia','Manutenção: '+br(maintenance)+'/dia',
+ 'Reserva bomba: '+br(pumpReserve)+'/dia','Outros custos: '+br(other)+'/dia',
+ 'Lucro líquido: '+br(profit)+'/dia','Lucro mensal: '+br(monthly),
+ 'Investimento: '+br(investment),'Retorno: '+(Number.isFinite(payback)?fmt(payback)+' meses':'não recupera'),
+ 'Ponto de equilíbrio: '+(Number.isFinite(breakEven)?fmt(breakEven)+' g/dia':'indefinido')
+ ].join('\n');
+}
+ids.forEach(id=>$(id).addEventListener('input',calculate));
+$('reset').addEventListener('click',()=>{
+ const defaults={grams:30,purity:93,goldPrice:667.71,dieselPrice:6.50,consumption:35,hours:20,days:26,other:250,maintenance:250,pumpCost:6500,pumpLife:2000,investment:150000,period:12};
+ Object.entries(defaults).forEach(([k,v])=>$(k).value=v);calculate();$('feedback').textContent='Valores de exemplo restaurados.';
+});
+$('share').addEventListener('click',async()=>{
+ try{
+  if(navigator.share){await navigator.share({title:'Resultado do garimpo',text:report});}
+  else if(navigator.clipboard){await navigator.clipboard.writeText(report);$('feedback').textContent='Relatório copiado. Cole na mensagem que desejar.';}
+  else{$('feedback').textContent='Compartilhamento não disponível neste navegador.';}
+ }catch(e){if(e.name!=='AbortError')$('feedback').textContent='Não foi possível compartilhar agora.';}
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+calculate();
+})();
+</script>
+</body>
+</html>
